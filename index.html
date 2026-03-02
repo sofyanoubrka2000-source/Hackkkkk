@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SOFYANE_COMMAND_CENTER</title>
+    <style>
+        body, html { margin: 0; background: #000; overflow: hidden; color: #00f2ff; font-family: 'Share Tech Mono', monospace; }
+        canvas { position: fixed; top: 0; left: 0; z-index: 1; opacity: 0.1; }
+
+        #cyber-ui { display: grid; grid-template-columns: 1fr 2fr 1fr; grid-template-rows: 100px 1fr 150px; gap: 10px; height: 100vh; padding: 10px; box-sizing: border-box; position: relative; z-index: 10; }
+        .module { border: 1px solid #00f2ff; background: rgba(0, 242, 255, 0.05); padding: 10px; position: relative; overflow: hidden; }
+        .module::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(0deg, transparent 50%, rgba(0, 242, 255, 0.05) 50%); background-size: 100% 4px; pointer-events: none; }
+        
+        .header { grid-column: span 3; display: flex; justify-content: space-between; align-items: center; border: 2px solid #00f2ff; }
+        .log-box { font-size: 12px; line-height: 1.2; height: 100%; overflow: hidden; }
+        .map-placeholder { background: repeating-linear-gradient(45deg, #001a1d, #001a1d 10px, #002a2d 10px, #002a2d 20px); height: 100%; display: flex; justify-content: center; align-items: center; }
+        
+        .scan-anim { width: 100%; height: 2px; background: #00f2ff; position: absolute; animation: scan 3s infinite linear; box-shadow: 0 0 10px #00f2ff; }
+        @keyframes scan { from { top: 0; } to { top: 100%; } }
+    </style>
+</head>
+<body>
+    <canvas id="m"></canvas>
+    <div id="cyber-ui">
+        <div class="header module">
+            <div>[ STATUS: ENCRYPTED ]</div>
+            <div style="font-size: 24px;">SOFYANE_CYBER_OS_v6.0</div>
+            <div id="clock">00:00:00</div>
+        </div>
+        
+        <div class="module"><div class="log-box" id="l-log"></div></div>
+        
+        <div class="module">
+            <div class="scan-anim"></div>
+            <div class="map-placeholder">
+                <div style="text-align: center;">
+                    <div style="font-size: 40px;">🌐</div>
+                    <p>UPLINK: ACTIVE<br>TARGET: GLOBAL_SERVER</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="module">
+            <h3>SYS_RESOURCES</h3>
+            <p>CPU: <span id="cpu">0%</span></p>
+            <p>MEM: <span id="mem">0%</span></p>
+            <p>LATENCY: 12ms</p>
+        </div>
+        
+        <div class="module" style="grid-column: span 3;"><div class="log-box" id="b-log"></div></div>
+    </div>
+
+    <script>
+        // Matrix Background
+        const c = document.getElementById('m'); const ctx = c.getContext('2d');
+        c.width = window.innerWidth; c.height = window.innerHeight;
+        const s = "010101SOFYANE"; const f = 14; const col = c.width/f;
+        const d = Array(Math.floor(col)).fill(1);
+        function draw() {
+            ctx.fillStyle = "rgba(0,0,0,0.05)"; ctx.fillRect(0,0,c.width,c.height);
+            ctx.fillStyle = "#00f2ff"; ctx.font = f+"px arial";
+            d.forEach((y,i) => {
+                ctx.fillText(s[Math.floor(Math.random()*s.length)], i*f, y*f);
+                if(y*f > c.height && Math.random() > 0.975) d[i] = 0;
+                d[i]++;
+            });
+        }
+        setInterval(draw, 33);
+
+        // UI Updates
+        setInterval(() => {
+            const now = new Date(); document.getElementById('clock').innerText = now.toLocaleTimeString();
+            document.getElementById('cpu').innerText = Math.floor(Math.random()*100) + "%";
+            document.getElementById('mem').innerText = Math.floor(Math.random()*100) + "%";
+            
+            const p = document.createElement('p');
+            p.innerText = "> EXEC_CORE_" + Math.random().toString(16).slice(2,8).toUpperCase();
+            document.getElementById('l-log').appendChild(p);
+            if(document.getElementById('l-log').childNodes.length > 15) document.getElementById('l-log').removeChild(document.getElementById('l-log').firstChild);
+        }, 500);
+
+        window.onload = () => {
+            let msg = new SpeechSynthesisUtterance("System Override. Welcome Master Sofyane. You are now the administrator.");
+            msg.lang = 'en-US'; msg.rate = 0.8; msg.pitch = 0.5;
+            window.speechSynthesis.speak(msg);
+        };
+    </script>
+</body>
+</html>
